@@ -88,8 +88,9 @@
     b.className = 'sound-toggle';
     function paint() {
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.setAttribute('aria-label', on ? 'Desligar os sons do site' : 'Ligar os sons do site');
-      b.innerHTML = '<span aria-hidden="true">' + (on ? '♪' : '♪̸') + '</span><span class="st-label">' + (on ? 'som ligado' : 'som desligado') + '</span>';
+      var T = window.loT || function (x) { return x; };
+      b.setAttribute('aria-label', T(on ? 'Desligar os sons do site' : 'Ligar os sons do site'));
+      b.innerHTML = '<span aria-hidden="true">' + (on ? '♪' : '♪̸') + '</span><span class="st-label">' + T(on ? 'som ligado' : 'som desligado') + '</span>';
     }
     b.addEventListener('click', function () {
       on = !on;

@@ -1,6 +1,7 @@
 var yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 document.documentElement.classList.add('js');
+function T(s) { return window.loT ? loT(s) : s; }
 
 /* =========================================================
    TRILHA SONORA — "A Trilha Sonora da Minha Vida" (Spotify)
@@ -97,7 +98,7 @@ function eraseText(el, speed, done) {
   btn.addEventListener('click', function () {
     i = (i + 1) % phrases.length;
     btn.classList.add('typing');
-    typeText(text, phrases[i], 38, function () { btn.classList.remove('typing'); });
+    typeText(text, T(phrases[i]), 38, function () { btn.classList.remove('typing'); });
   });
 })();
 
@@ -135,7 +136,7 @@ function eraseText(el, speed, done) {
       b.querySelector('.disc-art').style.backgroundImage = 'url(' + t.cover + ')';
       b.classList.add('has-cover');
     } else { b.querySelector('.cover-img').remove(); }
-    b.querySelector('.s-n').textContent = 'lado A · ' + String(i + 1).padStart(2, '0');
+    b.querySelector('.s-n').textContent = T('lado A') + ' · ' + String(i + 1).padStart(2, '0');
     b.querySelector('.s-artist').textContent = t.artist;
     b.querySelector('.s-title').textContent = t.title;
     b.setAttribute('aria-label', t.title + ', ' + t.artist);
@@ -154,9 +155,9 @@ function eraseText(el, speed, done) {
   function setPlaying(isPlaying) {
     paused = !isPlaying;
     box.classList.toggle('playing', isPlaying);
-    playBtn.setAttribute('aria-label', isPlaying ? 'Pausar' : 'Tocar');
+    playBtn.setAttribute('aria-label', T(isPlaying ? 'Pausar' : 'Tocar'));
     playBtn.classList.toggle('is-playing', isPlaying);
-    if (current >= 0 && nowLabel) nowLabel.textContent = isPlaying ? 'tocando agora' : 'pausado';
+    if (current >= 0 && nowLabel) nowLabel.textContent = T(isPlaying ? 'tocando agora' : 'pausado');
   }
   function choose(i, play) {
     current = (i + TRACKS.length) % TRACKS.length;
@@ -196,7 +197,7 @@ function eraseText(el, speed, done) {
     var f = embedEl.tagName === 'IFRAME' ? embedEl : null;
     if (!f) {
       f = document.createElement('iframe');
-      f.title = 'Player do Spotify';
+      f.title = T('Player do Spotify');
       f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
       f.loading = 'lazy';
       embedEl.replaceWith(f);

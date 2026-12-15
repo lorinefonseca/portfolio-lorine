@@ -245,15 +245,15 @@ var MUSAS = {
 
 (function () {
   var L = function () { return (window.loLang && loLang()) || 'pt'; };
-  var T = function (s) { return window.loT ? loT(s) : s; };
 
   /* ---------- leque ---------- */
   var fan = document.getElementById('fan');
-  var dlg = document.getElementById('book');
+  var dlg = document.getElementById('reader');
   if (fan && dlg) {
-    var order = Array.prototype.map.call(fan.querySelectorAll('.bm'), function (b) { return b.getAttribute('data-musa'); });
+    var fanBms = Array.prototype.slice.call(fan.querySelectorAll('.bm'));
+    var order = fanBms.map(function (b) { return b.getAttribute('data-musa'); });
     var n = order.length;
-    Array.prototype.forEach.call(fan.querySelectorAll('.bm'), function (b, i) {
+    fanBms.forEach(function (b, i) {
       b.style.setProperty('--k', (i - (n - 1) / 2).toFixed(2));
       b.addEventListener('mouseenter', function () { if (window.loSound) loSound.play('flip'); });
       b.addEventListener('click', function () { open(i); });
@@ -266,68 +266,64 @@ var MUSAS = {
       io.observe(fan);
     } else fan.classList.add('open');
 
-    /* ---------- livro ---------- */
+    /* ---------- prova de leitura (livro ilustrativo) ---------- */
     var cur = 0;
     var el = function (id) { return document.getElementById(id); };
-    var bm = el('book-bm');
+    var bm = el('reader-bm');
+    var book = el('open-book');
+    var trayBms = Array.prototype.slice.call(dlg.querySelectorAll('.tray-bm'));
     function fill(i) {
       var k = order[i], m = MUSAS[k], l = L(), s = m.story[l];
       el('book-front').src = 'assets/musa/' + k + '-frente.webp';
       el('book-back').src = 'assets/musa/' + k + '-verso.webp';
-      el('book-front').alt = (l === 'en' ? 'Illustrated bookmark: ' : 'Marcador ilustrado: ') + m.name;
-      el('book-back').alt = (l === 'en' ? 'Back of the bookmark, the Musa Pass: ' : 'Verso do marcador, o Musa Pass: ') + m.name;
-      el('book-n').textContent = (l === 'en' ? 'Musa Collection · no. ' : 'Coleção Musa · nº ') + ('0' + (i + 1)).slice(-2) + (m.rare ? (l === 'en' ? ' · rare edition 1/1' : ' · edição rara 1/1') : '');
+      el('book-front').alt = (l === 'en' ? 'Bookmark front: ' : 'Frente do marcador: ') + m.name;
+      el('book-back').alt = (l === 'en' ? 'Bookmark back, the Musa Pass: ' : 'Verso do marcador, o Musa Pass: ') + m.name;
+      el('book-n').textContent = (l === 'en' ? 'chapter ' : 'capítulo ') + (i + 1) + (m.rare ? (l === 'en' ? ' · rare edition 1/1' : ' · edição rara 1/1') : '');
       el('book-title').textContent = s.t;
-      el('book-sub').textContent = (l === 'en' ? 'a tale inspired by ' : 'um conto inspirado em ') + m.name + ' · ' + m.title[l];
+      el('book-sub').textContent = (l === 'en' ? 'a tale inspired by ' : 'um conto inspirado em ') + m.name;
       var lab = l === 'en' ? ['destination', 'season', 'essence'] : ['destino', 'estação', 'essência'];
       el('book-pass').innerHTML = lab.map(function (t, j) { return '<div><dt>' + t + '</dt><dd>' + m.pass[l][j] + '</dd></div>'; }).join('') +
         '<div class="bp-words"><dt class="sr-only">' + (l === 'en' ? 'keywords' : 'palavras') + '</dt><dd>' + m.words[l] + '</dd></div>';
-      el('book-story').innerHTML = s.p.map(function (p) { return '<p>' + p + '</p>'; }).join('');
+      var ps = s.p.map(function (p) { return '<p>' + p + '</p>'; });
+      el('story-l').innerHTML = ps.slice(0, 1).join('');
+      el('story-r').innerHTML = ps.slice(1).join('');
       bm.classList.remove('flipped');
       bm.setAttribute('aria-pressed', 'false');
-      dlg.querySelector('.book-right').scrollTop = 0;
-      dlg.querySelector('.book-left').scrollTop = 0;
+      trayBms.forEach(function (t, j) { t.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+      book.scrollTop = 0;
+      Array.prototype.forEach.call(book.querySelectorAll('.leaf'), function (lf) { lf.scrollTop = 0; });
     }
     function open(i) {
       cur = i; fill(i);
-      dlg.classList.remove('turn-l', 'turn-r');
       if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
       document.documentElement.classList.add('book-open');
       if (window.loSound) loSound.play('page');
+      var t = trayBms[i]; if (t && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'center' });
     }
-    function go(d) {
-      cur = (cur + d + n) % n;
-      dlg.classList.remove('turn-l', 'turn-r');
-      void dlg.offsetWidth;
-      dlg.classList.add(d > 0 ? 'turn-r' : 'turn-l');
-      setTimeout(function () { fill(cur); }, 220);
+    function pick(i) {
+      if (i === cur) return;
+      cur = (i + n) % n;
+      book.classList.remove('swap'); void book.offsetWidth; book.classList.add('swap');
+      setTimeout(function () { fill(cur); }, 230);
       if (window.loSound) loSound.play('page');
+      var t = trayBms[cur]; if (t) t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     }
     function close() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
     dlg.addEventListener('close', function () {
       document.documentElement.classList.remove('book-open');
-      var b = fan.querySelectorAll('.bm')[cur]; if (b) b.focus({ preventScroll: true });
+      var b = fanBms[cur]; if (b) b.focus({ preventScroll: true });
     });
-    el('book-close').addEventListener('click', close);
-    el('book-prev').addEventListener('click', function () { go(-1); });
-    el('book-next').addEventListener('click', function () { go(1); });
-    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+    trayBms.forEach(function (t, i) { t.addEventListener('click', function () { pick(i); }); });
+    el('reader-close').addEventListener('click', close);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.classList.contains('reader-wrap')) close(); });
     dlg.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') go(1);
-      if (e.key === 'ArrowLeft') go(-1);
+      if (e.key === 'ArrowRight') pick(cur + 1);
+      if (e.key === 'ArrowLeft') pick(cur - 1);
     });
     bm.addEventListener('click', function () {
       var f = bm.classList.toggle('flipped');
       bm.setAttribute('aria-pressed', f ? 'true' : 'false');
       if (window.loSound) loSound.play('flip');
-    });
-    // deslizar no celular troca de musa
-    var x0 = null;
-    dlg.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-    dlg.addEventListener('touchend', function (e) {
-      if (x0 === null) return;
-      var dx = e.changedTouches[0].clientX - x0; x0 = null;
-      if (Math.abs(dx) > 70 && !e.target.closest('.book-bm')) go(dx < 0 ? 1 : -1);
     });
   }
 
@@ -347,6 +343,18 @@ var MUSAS = {
       cap.textContent = 'ep. 0' + k + ' · ' + b.querySelector('.ep-t').textContent;
     });
   });
+  var plPlay = document.getElementById('pl-play');
+  if (v && plPlay) {
+    plPlay.addEventListener('click', function () { if (v.paused) v.play().catch(function () {}); else v.pause(); });
+    v.addEventListener('play', function () { plPlay.classList.add('on'); document.querySelector('.playlist').classList.add('playing'); });
+    v.addEventListener('pause', function () { plPlay.classList.remove('on'); document.querySelector('.playlist').classList.remove('playing'); });
+    // ao terminar um episódio, toca o próximo
+    v.addEventListener('ended', function () {
+      var on = document.querySelector('.ep[aria-pressed="true"]');
+      var k = on ? +on.getAttribute('data-ep') : 0;
+      if (k < eps.length) eps[k].click();
+    });
+  }
   // um vídeo de cada vez
   Array.prototype.forEach.call(document.querySelectorAll('.projects video'), function (vid, i, all) {
     vid.addEventListener('play', function () {

@@ -16,6 +16,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icone-192.png">
   <link rel="apple-touch-icon" href="assets/icone-apple.png">
   <link rel="stylesheet" href="styles.css">
+  <script>try{var L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lo-lang')||(/^pt/i.test(navigator.language||'pt')?'pt':'en');if(L==='en'){document.documentElement.lang='en';document.documentElement.classList.add('i18n-wait');setTimeout(function(){document.documentElement.classList.remove('i18n-wait')},2500)}}catch(e){}</script>
 </head>
 <body>
   <a class="skip" href="#quem">pular para o conteúdo</a>
@@ -27,6 +28,11 @@
       <a href="index.html#metodo">método</a>
       <a href="index.html#projetos">trabalhos</a>
       <a href="#moodboard">cadernos</a>
+      <div class="lang-switch" role="group" aria-label="Idioma · Language" data-no-i18n>
+        <button type="button" data-lang="pt" aria-pressed="true" aria-label="Português"><span class="ls-code">PT</span><span class="ls-name">português</span></button>
+        <button type="button" data-lang="en" aria-pressed="false" aria-label="English"><span class="ls-code">EN</span><span class="ls-name">english</span></button>
+        <span class="ls-thumb" aria-hidden="true"></span>
+      </div>
       <a class="nav-contact" href="mailto:lorinefonseca0@gmail.com">diga oi ↗</a>
     </nav>
   </header>
@@ -188,6 +194,7 @@
     <span>fale comigo</span>
   </a>
 
+  <script src="i18n.js"></script>
   <script src="sound.js"></script>
   <script src="script.js"></script>
   <script src="flip.js"></script>
